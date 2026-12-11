@@ -48,9 +48,21 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Customer Dashboard Placeholder -->
+        <!-- Customer Dashboard -->
         <activity
             android:name=".CustomerDashboardActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Customer Product Details Screen -->
+        <activity
+            android:name=".ProductDetailsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Customer Orders Screen -->
+        <activity
+            android:name=".CustomerOrdersActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
