@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -12,31 +13,30 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ExpiryMate">
 
-        <!-- Screen 1: Welcome Screen (Launcher Activity) -->
+        <!-- Welcome Screen -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Screen 2: Role Selection Screen -->
+        <!-- Role Selection -->
         <activity
             android:name=".RoleSelectionActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Screen 3: Login Screen -->
+        <!-- Login -->
         <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Screen 4: Registration Screen -->
+        <!-- Registration -->
         <activity
             android:name=".RegisterActivity"
             android:exported="false"
@@ -48,15 +48,27 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Add / Edit Product Screen -->
+        <!-- Add / Edit Product -->
         <activity
             android:name=".AddEditProductActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Customer Dashboard Placeholder -->
+        <!-- Customer Dashboard -->
         <activity
             android:name=".CustomerDashboardActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Customer Product Details -->
+        <activity
+            android:name=".ProductDetailsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Customer Orders -->
+        <activity
+            android:name=".CustomerOrdersActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

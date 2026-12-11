@@ -1,123 +1,182 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/customerDashboardRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background_cream"
-    android:fillViewport="true"
+    android:orientation="vertical"
+    android:padding="20dp"
     tools:context=".CustomerDashboardActivity">
 
-    <LinearLayout
+    <!-- Top Header Bar -->
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_marginTop="8dp">
 
-        <!-- Top Bar -->
-        <RelativeLayout
-            android:layout_width="match_parent"
+        <ImageView
+            android:id="@+id/ivCustomerHeaderIcon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:contentDescription="@string/role_customer_title"
+            android:src="@drawable/ic_shopping_bag"
+            app:tint="@color/primary_forest_green" />
+
+        <TextView
+            android:id="@+id/tvRoleBadgeHeader"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_centerVertical="true"
+            android:layout_marginStart="10dp"
+            android:layout_toEndOf="@+id/ivCustomerHeaderIcon"
+            android:background="@drawable/bg_badge"
+            android:fontFamily="sans-serif-bold"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:text="@string/role_customer_title"
+            android:textColor="@color/primary_forest_green"
+            android:textSize="12sp" />
 
-            <ImageView
-                android:id="@+id/ivCustomerHeaderIcon"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:contentDescription="@string/role_customer_title"
-                android:src="@drawable/ic_shopping_bag"
-                app:tint="@color/primary_forest_green" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:orientation="horizontal">
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMyOrders"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="12dp"
-                android:layout_toEndOf="@+id/ivCustomerHeaderIcon"
-                android:background="@drawable/bg_badge"
-                android:fontFamily="sans-serif-bold"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
-                android:text="@string/role_customer_title"
+                android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="12dp"
+                android:text="My Orders"
                 android:textColor="@color/primary_forest_green"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                app:icon="@drawable/ic_orders"
+                app:iconTint="@color/primary_forest_green"
+                app:strokeColor="@color/accent_emerald"
+                app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogoutCustomer"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
                 android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="8dp"
                 android:text="@string/btn_logout"
                 android:textColor="@color/error_red"
                 app:icon="@drawable/ic_logout"
                 app:iconTint="@color/error_red" />
 
-        </RelativeLayout>
+        </LinearLayout>
 
-        <!-- Welcome Text -->
-        <TextView
-            android:id="@+id/tvCustomerWelcome"
+    </RelativeLayout>
+
+    <!-- Welcome Section -->
+    <TextView
+        android:id="@+id/tvCustomerWelcome"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:fontFamily="sans-serif-black"
+        android:text="@string/customer_dashboard_welcome"
+        android:textColor="@color/primary_forest_green"
+        android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/tvCustomerSub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="sans-serif"
+        android:text="@string/customer_dashboard_sub"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp" />
+
+    <!-- Section Title -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:fontFamily="sans-serif-bold"
+        android:text="Available Discounted Products"
+        android:textColor="@color/text_primary"
+        android:textSize="16sp" />
+
+    <!-- Products Container -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1">
+
+        <!-- RecyclerView -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCustomerProducts"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp"
+            tools:listitem="@layout/item_product_card" />
+
+        <!-- Empty State View -->
+        <LinearLayout
+            android:id="@+id/layoutEmptyProducts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:fontFamily="sans-serif-black"
-            android:text="@string/customer_dashboard_welcome"
-            android:textColor="@color/primary_forest_green"
-            android:textSize="26sp" />
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp"
+            android:visibility="gone">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:fontFamily="sans-serif"
-            android:text="@string/customer_dashboard_sub"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:contentDescription="No Products"
+                android:src="@drawable/ic_grocery_logo"
+                app:tint="@color/text_secondary" />
 
-        <!-- Placeholder Cards -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:cardBackgroundColor="@color/white_card"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="2dp"
-            app:strokeColor="@color/border_color"
-            app:strokeWidth="1.5dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/tvEmptyProducts"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:layout_marginTop="16dp"
+                android:fontFamily="sans-serif-bold"
+                android:gravity="center"
+                android:text="No Available Products"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-bold"
-                    android:text="Nearby Discounted Groceries"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:text="There are no discounted items listed right now. Check back soon for fresh deals!"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="sans-serif"
-                    android:text="Connected Customer feature module loaded successfully."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
+        </LinearLayout>
 
-            </LinearLayout>
+        <!-- Loading Spinner -->
+        <ProgressBar
+            android:id="@+id/progressBarProducts"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/primary_forest_green"
+            android:visibility="gone" />
 
-        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 
-    </LinearLayout>
-
-</ScrollView>
+</LinearLayout>
