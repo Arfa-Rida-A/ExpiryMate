@@ -138,7 +138,12 @@ public class LoginActivity extends AppCompatActivity {
             dashboardIntent = new Intent(LoginActivity.this, CustomerDashboardActivity.class);
         }
 
+        // Unique customer ID derived from account email for consistent session scope
+        String customerUid = "cust_" + Math.abs(email.toLowerCase(Locale.US).trim().hashCode());
+
         dashboardIntent.putExtra(RoleSelectionActivity.EXTRA_USER_ROLE, userRole);
+        dashboardIntent.putExtra("EXTRA_CUSTOMER_ID", customerUid);
+        dashboardIntent.putExtra("EXTRA_CUSTOMER_NAME", email.contains("@") ? email.split("@")[0] : email);
         // Clear backstack so back button exits app from dashboard
         dashboardIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(dashboardIntent);
