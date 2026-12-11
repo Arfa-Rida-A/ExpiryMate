@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ExpiryMate Color Palette -->
+    <color name="primary_forest_green">#174D3A</color>
+    <color name="dark_green">#103829</color>
+    <color name="accent_emerald">#35A875</color>
+    <color name="background_cream">#F7F8F3</color>
+    <color name="white_card">#FFFFFF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="text_primary">#202C25</color>
+    <color name="text_secondary">#78847B</color>
+    <color name="border_color">#E3E9E2</color>
+    <color name="light_green">#E8F3EC</color>
+
+    <!-- Additional UI Colors -->
+    <color name="error_red">#D32F2F</color>
+    <color name="ripple_green">#20174D3A</color>
+    <color name="transparent">#00000000</color>
+</resources>

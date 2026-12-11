@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ExpiryMate</string>
+    <string name="app_tagline">Don\'t Waste. Save More.</string>
+
+    <!-- Welcome Screen -->
+    <string name="welcome_heading">Good Food Deserves A Second Chance.</string>
+    <string name="welcome_description">Discover quality near-expiry groceries at discounted prices. Connect local stores with smart shoppers to reduce food waste and save money together.</string>
+    <string name="btn_get_started">Get Started</string>
+
+    <!-- Role Selection Screen -->
+    <string name="role_selection_title">Choose Your Role</string>
+    <string name="role_selection_subtitle">Select how you want to use ExpiryMate today</string>
+    <string name="role_shopkeeper_title">Shopkeeper</string>
+    <string name="role_shopkeeper_desc">Manage products, update inventory, and offer discounts on near-expiry items.</string>
+    <string name="role_customer_title">Customer</string>
+    <string name="role_customer_desc">Discover discounted near-expiry products near you and save money on groceries.</string>
+    <string name="btn_continue">Continue</string>
+    <string name="error_select_role">Please select a role to continue</string>
+
+    <!-- Login Screen -->
+    <string name="login_welcome_back">Welcome Back</string>
+    <string name="login_subtitle">Sign in to your account to continue</string>
+    <string name="label_email">Email Address</string>
+    <string name="hint_email">enter your email</string>
+    <string name="label_password">Password</string>
+    <string name="hint_password">enter your password</string>
+    <string name="btn_login">Login</string>
+    <string name="prompt_no_account">Don\'t have an account? </string>
+    <string name="action_register">Register</string>
+    <string name="role_badge_prefix">Role: </string>
+
+    <!-- Registration Screen -->
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Fill in the details to get started</string>
+    <string name="label_full_name">Full Name</string>
+    <string name="hint_full_name">enter your full name</string>
+    <string name="label_confirm_password">Confirm Password</string>
+    <string name="hint_confirm_password">re-enter your password</string>
+    <string name="btn_register">Register Account</string>
+    <string name="prompt_has_account">Already have an account? </string>
+    <string name="action_login">Login</string>
+
+    <!-- Validation Error Strings -->
+    <string name="err_empty_email">Email cannot be empty</string>
+    <string name="err_invalid_email">Please enter a valid email address</string>
+    <string name="err_empty_password">Password cannot be empty</string>
+    <string name="err_short_password">Password must be at least 6 characters long</string>
+    <string name="err_empty_name">Full name cannot be empty</string>
+    <string name="err_empty_confirm_password">Please confirm your password</string>
+    <string name="err_password_mismatch">Passwords do not match</string>
+
+    <!-- Dashboards -->
+    <string name="shopkeeper_dashboard_title">Shopkeeper Dashboard</string>
+    <string name="shopkeeper_dashboard_welcome">Welcome, Shopkeeper!</string>
+    <string name="shopkeeper_dashboard_sub">Manage inventory and offer discounts on near-expiry food items.</string>
+    <string name="customer_dashboard_title">Customer Dashboard</string>
+    <string name="customer_dashboard_welcome">Welcome, Customer!</string>
+    <string name="customer_dashboard_sub">Explore near-expiry products near you and save money!</string>
+    <string name="btn_logout">Logout</string>
+</resources>
