@@ -58,4 +58,33 @@
     <string name="customer_dashboard_welcome">Welcome, Customer!</string>
     <string name="customer_dashboard_sub">Explore near-expiry products near you and save money!</string>
     <string name="btn_logout">Logout</string>
+
+    <!-- Shopkeeper Inventory Management -->
+    <string name="title_my_products">My Listed Products</string>
+    <string name="title_add_product">Add New Product</string>
+    <string name="title_edit_product">Edit Product</string>
+    <string name="label_product_name">Product Name</string>
+    <string name="label_original_price">Original Price (₹)</string>
+    <string name="label_discount">Discount (%)</string>
+    <string name="label_calculated_price">Calculated Discounted Price:</string>
+    <string name="label_stock_quantity">Available Stock</string>
+    <string name="label_available_stock">Available Stock</string>
+    <string name="label_unit">Unit</string>
+    <string name="label_expiry_date">Expiry Date (YYYY-MM-DD)</string>
+    <string name="btn_save_product">Save Product</string>
+    <string name="btn_add_product">Add Product</string>
+    <string name="empty_products_title">No Products Listed Yet</string>
+    <string name="empty_products_sub">Tap the button below to add near-expiry products to your inventory.</string>
+    <string name="dialog_delete_title">Delete Product</string>
+    <string name="dialog_delete_message">Are you sure you want to delete "%1$s"? This action cannot be undone.</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="err_empty_product_name">Product name cannot be empty</string>
+    <string name="err_invalid_price">Please enter a valid positive price</string>
+    <string name="err_invalid_discount">Discount percentage must be between 1 and 99</string>
+    <string name="err_invalid_quantity">Please enter a valid stock quantity</string>
+    <string name="err_empty_expiry_date">Please select an expiry date</string>
+    <string name="err_exceeds_stock">Requested quantity exceeds available stock (%1$d %2$s)</string>
+    <string name="msg_product_saved">Product saved successfully</string>
+    <string name="msg_product_deleted">Product deleted successfully</string>
 </resources>

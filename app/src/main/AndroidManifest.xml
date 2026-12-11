@@ -42,9 +42,15 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Shopkeeper Dashboard Placeholder -->
+        <!-- Shopkeeper Dashboard -->
         <activity
             android:name=".ShopkeeperDashboardActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Add / Edit Product Screen -->
+        <activity
+            android:name=".AddEditProductActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
