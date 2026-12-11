@@ -159,8 +159,10 @@ public class RegisterActivity extends AppCompatActivity {
         Intent dashboardIntent;
         if (RoleSelectionActivity.ROLE_SHOPKEEPER.equals(userRole)) {
             dashboardIntent = new Intent(RegisterActivity.this, ShopkeeperDashboardActivity.class);
+            dashboardIntent.putExtra(ShopkeeperDashboardActivity.EXTRA_SHOPKEEPER_ID, email);
         } else {
             dashboardIntent = new Intent(RegisterActivity.this, CustomerDashboardActivity.class);
+            dashboardIntent.putExtra("USER_ID", email);
         }
 
         // Unique customer ID derived from account email for consistent session scope

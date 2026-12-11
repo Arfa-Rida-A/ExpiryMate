@@ -1,3 +1,4 @@
+
 package com.example.expirymate.database;
 
 import com.example.expirymate.model.Order;
@@ -14,11 +15,6 @@ import com.google.firebase.firestore.QuerySnapshot;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Member 4 Database & Order Management Helper.
- * Handles Firebase Firestore operations for Users, Products, and Orders.
- * Also includes mock data fallback capability for offline/pre-Firebase development.
- */
 public class FirestoreHelper {
 
     public static final String COLLECTION_USERS = "users";
@@ -26,21 +22,22 @@ public class FirestoreHelper {
     public static final String COLLECTION_ORDERS = "orders";
 
     private static FirestoreHelper instance;
-    private final FirebaseFirestore db;
+    private FirebaseFirestore db;
+    private boolean firebaseAvailable = false;
 
-    // In-memory fallback sample storage if Firebase is not yet connected
     private final List<Product> mockProducts = new ArrayList<>();
     private final List<Order> mockOrders = new ArrayList<>();
 
     private FirestoreHelper() {
-        FirebaseFirestore firestoreInstance = null;
-        try {
-            firestoreInstance = FirebaseFirestore.getInstance();
-        } catch (Exception e) {
-            firestoreInstance = null;
-        }
-        db = firestoreInstance;
         initSampleData();
+
+        try {
+            db = FirebaseFirestore.getInstance();
+            firebaseAvailable = db != null;
+        } catch (Throwable t) {
+            db = null;
+            firebaseAvailable = false;
+        }
     }
 
     public static synchronized FirestoreHelper getInstance() {
@@ -50,15 +47,23 @@ public class FirestoreHelper {
         return instance;
     }
 
+    public boolean isFirebaseAvailable() {
+        return firebaseAvailable && db != null;
+    }
+
     public FirebaseFirestore getDb() {
         return db;
     }
 
-    // Initialize mock sample data for testing screens before Firebase setup
     private void initSampleData() {
-        mockProducts.add(new Product("p1", "Organic Fresh Milk (1L)", 4.50, 40.0, 2.70, 10, "2025-05-20", "shop1"));
-        mockProducts.add(new Product("p2", "Whole Wheat Bread", 3.00, 50.0, 1.50, 5, "2025-05-18", "shop1"));
-        mockProducts.add(new Product("p3", "Greek Yogurt (500g)", 5.20, 30.0, 3.64, 8, "2025-05-22", "shop2"));
+        mockProducts.add(new Product("p1", "Organic Fresh Milk (1L)",
+                4.50, 40.0, 2.70, 10, "2025-05-20", "shop1"));
+
+        mockProducts.add(new Product("p2", "Whole Wheat Bread",
+                3.00, 50.0, 1.50, 5, "2025-05-18", "shop1"));
+
+        mockProducts.add(new Product("p3", "Greek Yogurt (500g)",
+                5.20, 30.0, 3.64, 8, "2025-05-22", "shop2"));
     }
 
     public List<Product> getMockProducts() {
@@ -69,18 +74,21 @@ public class FirestoreHelper {
         return mockOrders;
     }
 
-    // ==========================================
     // USER OPERATIONS
-    // ==========================================
 
-    public void saveUser(User user, OnSuccessListener<Void> successListener, OnFailureListener failureListener) {
+    public void saveUser(User user,
+                         OnSuccessListener<Void> successListener,
+                         OnFailureListener failureListener) {
+
         if (user == null || user.getUid() == null || user.getUid().isEmpty()) {
             return;
         }
-        if (db == null) {
+
+        if (!isFirebaseAvailable()) {
             if (successListener != null) successListener.onSuccess(null);
             return;
         }
+
         db.collection(COLLECTION_USERS)
                 .document(user.getUid())
                 .set(user)
@@ -88,21 +96,21 @@ public class FirestoreHelper {
                 .addOnFailureListener(failureListener);
     }
 
-    // ==========================================
     // PRODUCT OPERATIONS
-    // ==========================================
 
-    /**
-     * Add a new product to Firestore.
-     */
-    public void addProduct(Product product, OnSuccessListener<DocumentReference> successListener, OnFailureListener failureListener) {
+    public void addProduct(Product product,
+                           OnSuccessListener<DocumentReference> successListener,
+                           OnFailureListener failureListener) {
+
+        if (product == null) return;
+
         if (product.getId() == null || product.getId().isEmpty()) {
             product.setId("p_" + System.currentTimeMillis());
         }
-        // Also add to local mock list for immediate fallback preview
+
         mockProducts.add(product);
 
-        if (db == null) {
+        if (!isFirebaseAvailable()) {
             if (successListener != null) successListener.onSuccess(null);
             return;
         }
@@ -110,50 +118,75 @@ public class FirestoreHelper {
         db.collection(COLLECTION_PRODUCTS)
                 .add(product)
                 .addOnSuccessListener(documentReference -> {
-                    // Update document ID back into product
                     String docId = documentReference.getId();
                     product.setId(docId);
-                    db.collection(COLLECTION_PRODUCTS).document(docId).set(product);
 
-                    if (successListener != null) {
-                        successListener.onSuccess(documentReference);
-                    }
+                    db.collection(COLLECTION_PRODUCTS)
+                            .document(docId)
+                            .set(product)
+                            .addOnSuccessListener(unused -> {
+                                if (successListener != null) {
+                                    successListener.onSuccess(documentReference);
+                                }
+                            })
+                            .addOnFailureListener(failureListener);
                 })
                 .addOnFailureListener(failureListener);
     }
 
-    /**
-     * Listen for all products (Customer Dashboard).
-     */
-    public ListenerRegistration listenAllProducts(EventListener<QuerySnapshot> listener) {
-        if (db == null) return null;
-        return db.collection(COLLECTION_PRODUCTS)
-                .addSnapshotListener(listener);
-    }
+    public void updateProduct(Product product,
+                              OnSuccessListener<Void> successListener,
+                              OnFailureListener failureListener) {
 
-    /**
-     * Listen for products owned by a specific shopkeeper (Shopkeeper Dashboard).
-     */
-    public ListenerRegistration listenProductsByShopkeeper(String shopkeeperId, EventListener<QuerySnapshot> listener) {
-        if (db == null) return null;
-        return db.collection(COLLECTION_PRODUCTS)
-                .whereEqualTo("shopkeeperId", shopkeeperId)
-                .addSnapshotListener(listener);
-    }
+        if (product == null || product.getId() == null
+                || product.getId().isEmpty()) {
+            if (failureListener != null) {
+                failureListener.onFailure(
+                        new IllegalArgumentException("Product ID cannot be null or empty"));
+            }
+            return;
+        }
 
-    /**
-     * Delete a product by document ID.
-     */
-    public void deleteProduct(String productId, OnSuccessListener<Void> successListener, OnFailureListener failureListener) {
-        // Remove from local mock
+        boolean found = false;
+
         for (int i = 0; i < mockProducts.size(); i++) {
-            if (mockProducts.get(i).getId() != null && mockProducts.get(i).getId().equals(productId)) {
+            if (product.getId().equals(mockProducts.get(i).getId())) {
+                mockProducts.set(i, product);
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            mockProducts.add(product);
+        }
+
+        if (!isFirebaseAvailable()) {
+            if (successListener != null) successListener.onSuccess(null);
+            return;
+        }
+
+        db.collection(COLLECTION_PRODUCTS)
+                .document(product.getId())
+                .set(product)
+                .addOnSuccessListener(successListener)
+                .addOnFailureListener(failureListener);
+    }
+
+    public void deleteProduct(String productId,
+                              OnSuccessListener<Void> successListener,
+                              OnFailureListener failureListener) {
+
+        if (productId == null) return;
+
+        for (int i = 0; i < mockProducts.size(); i++) {
+            if (productId.equals(mockProducts.get(i).getId())) {
                 mockProducts.remove(i);
                 break;
             }
         }
 
-        if (db == null) {
+        if (!isFirebaseAvailable()) {
             if (successListener != null) successListener.onSuccess(null);
             return;
         }
@@ -165,21 +198,48 @@ public class FirestoreHelper {
                 .addOnFailureListener(failureListener);
     }
 
-    // ==========================================
-    // ORDER & INVENTORY MANAGEMENT
-    // ==========================================
+    // PRODUCT LISTENERS
 
-    /**
-     * Customer places an order and reduces stock quantity.
-     */
-    public void placeOrder(Order order, OnSuccessListener<DocumentReference> successListener, OnFailureListener failureListener) {
-        if (order.getId() == null || order.getId().isEmpty()) {
-            order.setId("order_" + System.currentTimeMillis());
+    public ListenerRegistration listenAllProducts(
+            EventListener<QuerySnapshot> listener) {
+
+        if (!isFirebaseAvailable()) {
+            return () -> {};
         }
+
+        return db.collection(COLLECTION_PRODUCTS)
+                .addSnapshotListener(listener);
+    }
+
+    public ListenerRegistration listenProductsByShopkeeper(
+            String shopkeeperId,
+            EventListener<QuerySnapshot> listener) {
+
+        if (!isFirebaseAvailable()) {
+            return () -> {};
+        }
+
+        return db.collection(COLLECTION_PRODUCTS)
+                .whereEqualTo("shopkeeperId", shopkeeperId)
+                .addSnapshotListener(listener);
+    }
+
+    // ORDER OPERATIONS
+
+    public void placeOrder(Order order,
+                           OnSuccessListener<DocumentReference> successListener,
+                           OnFailureListener failureListener) {
+
+        if (order == null) return;
+
+        if (order.getId() == null || order.getId().isEmpty()) {
+            order.setId("o_" + System.currentTimeMillis());
+        }
+
         mockOrders.add(order);
         reduceProductQuantity(order.getProductId(), order.getQuantity());
 
-        if (db == null) {
+        if (!isFirebaseAvailable()) {
             if (successListener != null) successListener.onSuccess(null);
             return;
         }
@@ -189,133 +249,147 @@ public class FirestoreHelper {
                 .addOnSuccessListener(documentReference -> {
                     String orderId = documentReference.getId();
                     order.setId(orderId);
-                    db.collection(COLLECTION_ORDERS).document(orderId).set(order);
 
-                    if (successListener != null) {
-                        successListener.onSuccess(documentReference);
-                    }
+                    db.collection(COLLECTION_ORDERS)
+                            .document(orderId)
+                            .set(order)
+                            .addOnSuccessListener(unused -> {
+                                if (successListener != null) {
+                                    successListener.onSuccess(documentReference);
+                                }
+                            })
+                            .addOnFailureListener(failureListener);
                 })
                 .addOnFailureListener(failureListener);
     }
 
-    /**
-     * Atomic order placement with stock availability check.
-     */
-    public void placeOrderWithStockCheck(Order order, OnSuccessListener<DocumentReference> successListener, OnFailureListener failureListener) {
-        // First check mock products memory list
-        for (Product p : mockProducts) {
-            if (p.getId() != null && p.getId().equals(order.getProductId())) {
-                if (p.getQuantity() < order.getQuantity()) {
+    public void placeOrderWithStockCheck(
+            Order order,
+            OnSuccessListener<DocumentReference> successListener,
+            OnFailureListener failureListener) {
+
+        if (order == null) return;
+
+        for (Product product : mockProducts) {
+            if (product.getId() != null
+                    && product.getId().equals(order.getProductId())) {
+
+                if (product.getQuantity() < order.getQuantity()) {
                     if (failureListener != null) {
-                        failureListener.onFailure(new Exception("Selected quantity exceeds available stock (" + p.getQuantity() + " remaining)."));
+                        failureListener.onFailure(
+                                new Exception("Insufficient stock available."));
                     }
                     return;
                 }
+                break;
             }
         }
 
-        if (db == null) {
+        if (!isFirebaseAvailable()) {
             placeOrder(order, successListener, failureListener);
             return;
         }
 
-        DocumentReference productRef = db.collection(COLLECTION_PRODUCTS).document(order.getProductId());
-        DocumentReference newOrderRef = db.collection(COLLECTION_ORDERS).document();
+        DocumentReference productRef = db.collection(COLLECTION_PRODUCTS)
+                .document(order.getProductId());
+
+        DocumentReference newOrderRef = db.collection(COLLECTION_ORDERS)
+                .document();
+
         order.setId(newOrderRef.getId());
 
         db.runTransaction(transaction -> {
-            com.google.firebase.firestore.DocumentSnapshot productSnap = transaction.get(productRef);
-            if (!productSnap.exists()) {
-                throw new com.google.firebase.firestore.FirebaseFirestoreException(
-                        "Product is no longer available in store.",
-                        com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND
-                );
+            com.google.firebase.firestore.DocumentSnapshot snapshot =
+                    transaction.get(productRef);
+
+            if (!snapshot.exists()) {
+                throw new Exception("Product is no longer available.");
             }
 
-            Long currentQtyLong = productSnap.getLong("quantity");
-            int currentQty = currentQtyLong != null ? currentQtyLong.intValue() : 0;
+            Long quantity = snapshot.getLong("quantity");
+            int availableQuantity = quantity != null ? quantity.intValue() : 0;
 
-            if (currentQty < order.getQuantity()) {
-                throw new com.google.firebase.firestore.FirebaseFirestoreException(
-                        "Insufficient stock available. Remaining: " + currentQty,
-                        com.google.firebase.firestore.FirebaseFirestoreException.Code.ABORTED
-                );
+            if (availableQuantity < order.getQuantity()) {
+                throw new Exception("Insufficient stock available.");
             }
 
-            // Reduce stock atomically in transaction
-            transaction.update(productRef, "quantity", currentQty - order.getQuantity());
+            transaction.update(productRef, "quantity",
+                    availableQuantity - order.getQuantity());
 
-            // Save order atomically in transaction
             transaction.set(newOrderRef, order);
 
             return newOrderRef;
-        }).addOnSuccessListener(docRef -> {
-            // Update local in-memory mock stock representation only
-            // (Note: stock was already updated in Firestore inside the atomic transaction above)
+        }).addOnSuccessListener(documentReference -> {
             updateLocalMockStock(order.getProductId(), order.getQuantity());
             mockOrders.add(order);
 
             if (successListener != null) {
-                successListener.onSuccess(docRef);
+                successListener.onSuccess(documentReference);
             }
         }).addOnFailureListener(failureListener);
     }
 
-    /**
-     * Helper to update local in-memory mock stock representation.
-     */
     private void updateLocalMockStock(String productId, int orderedQty) {
-        if (productId == null || productId.isEmpty()) return;
-        for (Product p : mockProducts) {
-            if (p.getId() != null && p.getId().equals(productId)) {
-                int newQty = Math.max(0, p.getQuantity() - orderedQty);
-                p.setQuantity(newQty);
+        if (productId == null) return;
+
+        for (Product product : mockProducts) {
+            if (productId.equals(product.getId())) {
+                product.setQuantity(
+                        Math.max(0, product.getQuantity() - orderedQty));
                 break;
             }
         }
     }
 
-    /**
-     * Reduce product quantity in Firestore inventory.
-     */
     public void reduceProductQuantity(String productId, int orderedQty) {
         if (productId == null || productId.isEmpty()) return;
 
         updateLocalMockStock(productId, orderedQty);
 
-        if (db == null) return;
+        if (!isFirebaseAvailable()) return;
 
         db.collection(COLLECTION_PRODUCTS)
                 .document(productId)
                 .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (documentSnapshot.exists()) {
-                        Product product = documentSnapshot.toObject(Product.class);
+                .addOnSuccessListener(snapshot -> {
+                    if (snapshot.exists()) {
+                        Product product = snapshot.toObject(Product.class);
+
                         if (product != null) {
-                            int newQty = Math.max(0, product.getQuantity() - orderedQty);
+                            int newQuantity = Math.max(
+                                    0, product.getQuantity() - orderedQty);
+
                             db.collection(COLLECTION_PRODUCTS)
                                     .document(productId)
-                                    .update("quantity", newQty);
+                                    .update("quantity", newQuantity);
                         }
                     }
                 });
     }
 
-    /**
-     * Listen for orders placed by a specific customer.
-     */
-    public ListenerRegistration listenOrdersForCustomer(String customerId, EventListener<QuerySnapshot> listener) {
-        if (db == null) return null;
+    // ORDER LISTENERS
+
+    public ListenerRegistration listenOrdersForCustomer(
+            String customerId,
+            EventListener<QuerySnapshot> listener) {
+
+        if (!isFirebaseAvailable()) {
+            return () -> {};
+        }
+
         return db.collection(COLLECTION_ORDERS)
                 .whereEqualTo("customerId", customerId)
                 .addSnapshotListener(listener);
     }
 
-    /**
-     * Listen for incoming orders for a specific shopkeeper.
-     */
-    public ListenerRegistration listenOrdersForShopkeeper(String shopkeeperId, EventListener<QuerySnapshot> listener) {
-        if (db == null) return null;
+    public ListenerRegistration listenOrdersForShopkeeper(
+            String shopkeeperId,
+            EventListener<QuerySnapshot> listener) {
+
+        if (!isFirebaseAvailable()) {
+            return () -> {};
+        }
+
         return db.collection(COLLECTION_ORDERS)
                 .whereEqualTo("shopkeeperId", shopkeeperId)
                 .addSnapshotListener(listener);

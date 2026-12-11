@@ -16,13 +16,21 @@ public class Product implements Serializable {
     private int quantity;
     private String expiryDate;
     private String shopkeeperId;
+    private String unit = "pieces";
 
     // Required empty constructor for Firebase Firestore
     public Product() {
     }
 
+    // Constructor without unit (defaults unit to "pieces" for backward compatibility)
     public Product(String id, String name, double originalPrice, double discount,
                    double discountedPrice, int quantity, String expiryDate, String shopkeeperId) {
+        this(id, name, originalPrice, discount, discountedPrice, quantity, expiryDate, shopkeeperId, "pieces");
+    }
+
+    // Full constructor including unit
+    public Product(String id, String name, double originalPrice, double discount,
+                   double discountedPrice, int quantity, String expiryDate, String shopkeeperId, String unit) {
         this.id = id;
         this.name = name;
         this.originalPrice = originalPrice;
@@ -31,6 +39,7 @@ public class Product implements Serializable {
         this.quantity = quantity;
         this.expiryDate = expiryDate;
         this.shopkeeperId = shopkeeperId;
+        setUnit(unit);
     }
 
     public String getId() {
@@ -95,5 +104,16 @@ public class Product implements Serializable {
 
     public void setShopkeeperId(String shopkeeperId) {
         this.shopkeeperId = shopkeeperId;
+    }
+
+    public String getUnit() {
+        if (unit == null || unit.trim().isEmpty()) {
+            return "pieces";
+        }
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = (unit != null && !unit.trim().isEmpty()) ? unit.trim() : "pieces";
     }
 }
