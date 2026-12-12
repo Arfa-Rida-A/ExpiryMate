@@ -6,13 +6,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -55,17 +50,7 @@ public class CustomerDashboardActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_customer_dashboard);
-
-        View root = findViewById(R.id.customerDashboardRoot);
-        if (root != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-                return insets;
-            });
-        }
 
         // Extract Intent Extras
         if (getIntent() != null) {
@@ -131,46 +116,59 @@ public class CustomerDashboardActivity extends AppCompatActivity {
     }
 
     private void loadAvailableProducts() {
-        progressBarProducts.setVisibility(View.VISIBLE);
+        progressBarProducts.setVisibility(View.GONE);
 
+        // 1. Instantly load local/mock products so items appear immediately without hanging
+        List<Product> allProducts = new ArrayList<>(FirestoreHelper.getInstance().getMockProducts());
+        List<Product> availableProducts = filterAvailableProducts(allProducts);
+
+        productAdapter.setProducts(availableProducts);
+        if (availableProducts.isEmpty()) {
+            layoutEmptyProducts.setVisibility(View.VISIBLE);
+            rvCustomerProducts.setVisibility(View.GONE);
+        } else {
+            layoutEmptyProducts.setVisibility(View.GONE);
+            rvCustomerProducts.setVisibility(View.VISIBLE);
+        }
+
+        if (!FirestoreHelper.getInstance().isFirebaseAvailable()) {
+            return;
+        }
+
+        // 2. Attach Firestore snapshot listener in background for real-time updates
         productListener = FirestoreHelper.getInstance().listenAllProducts((value, error) -> {
-            progressBarProducts.setVisibility(View.GONE);
-
-            List<Product> allProducts = new ArrayList<>();
-
-            // 1. Remote Firestore products
+            List<Product> remoteProducts = new ArrayList<>();
             if (value != null && !value.isEmpty()) {
                 for (DocumentSnapshot doc : value.getDocuments()) {
                     Product product = doc.toObject(Product.class);
                     if (product != null) {
-                        allProducts.add(product);
+                        if (product.getId() == null || product.getId().isEmpty()) {
+                            product.setId(doc.getId());
+                        }
+                        remoteProducts.add(product);
                     }
                 }
             }
 
-            // 2. Local mock fallback products if empty or for offline preview
-            List<Product> mockProducts = FirestoreHelper.getInstance().getMockProducts();
-            for (Product mProd : mockProducts) {
+            for (Product mProd : FirestoreHelper.getInstance().getMockProducts()) {
                 if (mProd != null) {
                     boolean exists = false;
-                    for (Product p : allProducts) {
+                    for (Product p : remoteProducts) {
                         if (p.getId() != null && p.getId().equals(mProd.getId())) {
                             exists = true;
                             break;
                         }
                     }
                     if (!exists) {
-                        allProducts.add(mProd);
+                        remoteProducts.add(mProd);
                     }
                 }
             }
 
-            // Filter out expired products & zero quantity stock
-            List<Product> availableProducts = filterAvailableProducts(allProducts);
+            List<Product> filteredRemote = filterAvailableProducts(remoteProducts);
+            productAdapter.setProducts(filteredRemote);
 
-            productAdapter.setProducts(availableProducts);
-
-            if (availableProducts.isEmpty()) {
+            if (filteredRemote.isEmpty()) {
                 layoutEmptyProducts.setVisibility(View.VISIBLE);
                 rvCustomerProducts.setVisibility(View.GONE);
             } else {
@@ -178,22 +176,6 @@ public class CustomerDashboardActivity extends AppCompatActivity {
                 rvCustomerProducts.setVisibility(View.VISIBLE);
             }
         });
-
-        // Fallback if Firestore listener returns null (e.g., db is null in offline mode)
-        if (productListener == null) {
-            progressBarProducts.setVisibility(View.GONE);
-            List<Product> mockProducts = FirestoreHelper.getInstance().getMockProducts();
-            List<Product> availableProducts = filterAvailableProducts(mockProducts);
-            productAdapter.setProducts(availableProducts);
-
-            if (availableProducts.isEmpty()) {
-                layoutEmptyProducts.setVisibility(View.VISIBLE);
-                rvCustomerProducts.setVisibility(View.GONE);
-            } else {
-                layoutEmptyProducts.setVisibility(View.GONE);
-                rvCustomerProducts.setVisibility(View.VISIBLE);
-            }
-        }
     }
 
     /**
@@ -224,11 +206,10 @@ public class CustomerDashboardActivity extends AppCompatActivity {
                 try {
                     Date expDate = sdf.parse(p.getExpiryDate());
                     if (expDate != null && expDate.before(todayStart)) {
-                        // Product has expired!
                         continue;
                     }
                 } catch (ParseException e) {
-                    // If date string cannot be parsed, keep product so it is not accidentally hidden
+                    // Keep product if date parsing fails
                 }
             }
 
@@ -241,7 +222,6 @@ public class CustomerDashboardActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Refresh product inventory list when returning to dashboard
         loadAvailableProducts();
     }
 

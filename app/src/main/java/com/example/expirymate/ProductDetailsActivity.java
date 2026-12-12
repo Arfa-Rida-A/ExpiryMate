@@ -9,10 +9,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.expirymate.database.FirestoreHelper;
 import com.example.expirymate.model.Order;
@@ -52,17 +48,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_product_details);
-
-        View root = findViewById(R.id.productDetailsRoot);
-        if (root != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-                return insets;
-            });
-        }
 
         // Extract Intent extras
         if (getIntent() != null) {
@@ -169,7 +155,6 @@ public class ProductDetailsActivity extends AppCompatActivity {
 
         double totalPrice = selectedQuantity * product.getDiscountedPrice();
 
-        // Create Order model
         Order order = new Order();
         order.setProductId(product.getId());
         order.setProductName(product.getName());
@@ -179,10 +164,8 @@ public class ProductDetailsActivity extends AppCompatActivity {
         order.setTotalPrice(totalPrice);
         order.setStatus("PENDING");
 
-        // UI Loading state
         setLoadingState(true);
 
-        // Save order to Firestore / database helper
         FirestoreHelper.getInstance().placeOrderWithStockCheck(
                 order,
                 docRef -> {

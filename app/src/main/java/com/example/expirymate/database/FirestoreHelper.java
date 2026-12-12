@@ -116,22 +116,19 @@ public class FirestoreHelper {
         }
 
         db.collection(COLLECTION_PRODUCTS)
-                .add(product)
-                .addOnSuccessListener(documentReference -> {
-                    String docId = documentReference.getId();
-                    product.setId(docId);
-
-                    db.collection(COLLECTION_PRODUCTS)
-                            .document(docId)
-                            .set(product)
-                            .addOnSuccessListener(unused -> {
-                                if (successListener != null) {
-                                    successListener.onSuccess(documentReference);
-                                }
-                            })
-                            .addOnFailureListener(failureListener);
+                .document(product.getId())
+                .set(product)
+                .addOnSuccessListener(unused -> {
+                    DocumentReference docRef = db.collection(COLLECTION_PRODUCTS).document(product.getId());
+                    if (successListener != null) {
+                        successListener.onSuccess(docRef);
+                    }
                 })
-                .addOnFailureListener(failureListener);
+                .addOnFailureListener(e -> {
+                    if (failureListener != null) {
+                        failureListener.onFailure(e);
+                    }
+                });
     }
 
     public void updateProduct(Product product,
@@ -245,22 +242,19 @@ public class FirestoreHelper {
         }
 
         db.collection(COLLECTION_ORDERS)
-                .add(order)
-                .addOnSuccessListener(documentReference -> {
-                    String orderId = documentReference.getId();
-                    order.setId(orderId);
-
-                    db.collection(COLLECTION_ORDERS)
-                            .document(orderId)
-                            .set(order)
-                            .addOnSuccessListener(unused -> {
-                                if (successListener != null) {
-                                    successListener.onSuccess(documentReference);
-                                }
-                            })
-                            .addOnFailureListener(failureListener);
+                .document(order.getId())
+                .set(order)
+                .addOnSuccessListener(unused -> {
+                    DocumentReference docRef = db.collection(COLLECTION_ORDERS).document(order.getId());
+                    if (successListener != null) {
+                        successListener.onSuccess(docRef);
+                    }
                 })
-                .addOnFailureListener(failureListener);
+                .addOnFailureListener(e -> {
+                    if (failureListener != null) {
+                        failureListener.onFailure(e);
+                    }
+                });
     }
 
     public void placeOrderWithStockCheck(
@@ -303,14 +297,14 @@ public class FirestoreHelper {
                     transaction.get(productRef);
 
             if (!snapshot.exists()) {
-                throw new Exception("Product is no longer available.");
+                throw new RuntimeException("Product is no longer available.");
             }
 
             Long quantity = snapshot.getLong("quantity");
             int availableQuantity = quantity != null ? quantity.intValue() : 0;
 
             if (availableQuantity < order.getQuantity()) {
-                throw new Exception("Insufficient stock available.");
+                throw new RuntimeException("Insufficient stock available.");
             }
 
             transaction.update(productRef, "quantity",

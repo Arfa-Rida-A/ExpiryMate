@@ -3,15 +3,10 @@ package com.example.expirymate;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
-import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -38,17 +33,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_login);
-
-        View root = findViewById(R.id.loginRoot);
-        if (root != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-                return insets;
-            });
-        }
 
         // Get selected user role from Intent
         if (getIntent() != null && getIntent().hasExtra(RoleSelectionActivity.EXTRA_USER_ROLE)) {
@@ -87,11 +72,7 @@ public class LoginActivity extends AppCompatActivity {
         tvRoleBadge.setText(badgeText);
     }
 
-    /**
-     * Validates input fields and executes sample authentication.
-     */
     private void attemptLogin() {
-        // Reset errors
         tilEmail.setError(null);
         tilPassword.setError(null);
 
@@ -100,7 +81,6 @@ public class LoginActivity extends AppCompatActivity {
 
         boolean valid = true;
 
-        // Email validation
         if (email.isEmpty()) {
             tilEmail.setError(getString(R.string.err_empty_email));
             valid = false;
@@ -109,7 +89,6 @@ public class LoginActivity extends AppCompatActivity {
             valid = false;
         }
 
-        // Password validation
         if (password.isEmpty()) {
             tilPassword.setError(getString(R.string.err_empty_password));
             valid = false;
@@ -119,14 +98,9 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Perform temporary sample authentication logic
         performAuthentication(email, password);
     }
 
-    /**
-     * Sample authentication helper.
-     * Can be replaced by Firebase Auth in future modules.
-     */
     private void performAuthentication(String email, String password) {
         String welcomeMsg = "Logged in successfully as " + userRole + " (" + email + ")";
         Toast.makeText(this, welcomeMsg, Toast.LENGTH_SHORT).show();
@@ -140,13 +114,11 @@ public class LoginActivity extends AppCompatActivity {
             dashboardIntent.putExtra("USER_ID", email);
         }
 
-        // Unique customer ID derived from account email for consistent session scope
         String customerUid = "cust_" + Math.abs(email.toLowerCase(Locale.US).trim().hashCode());
 
         dashboardIntent.putExtra(RoleSelectionActivity.EXTRA_USER_ROLE, userRole);
         dashboardIntent.putExtra("EXTRA_CUSTOMER_ID", customerUid);
         dashboardIntent.putExtra("EXTRA_CUSTOMER_NAME", email.contains("@") ? email.split("@")[0] : email);
-        // Clear backstack so back button exits app from dashboard
         dashboardIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(dashboardIntent);
         finish();

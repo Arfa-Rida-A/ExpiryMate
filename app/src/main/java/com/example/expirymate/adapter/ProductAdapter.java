@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * RecyclerView Adapter for displaying discounted products to Customers.
+ * RecyclerView Adapter for displaying discounted products to Customers and Shopkeepers.
  */
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductViewHolder> {
 
@@ -25,11 +25,21 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         void onProductClick(Product product);
     }
 
-    private List<Product> productList = new ArrayList<>();
-    private final OnProductClickListener listener;
+    public interface OnProductActionListener {
+        void onEditProduct(Product product);
+        void onDeleteProduct(Product product);
+    }
 
-    public ProductAdapter(OnProductClickListener listener) {
-        this.listener = listener;
+    private List<Product> productList = new ArrayList<>();
+    private OnProductClickListener clickListener;
+    private OnProductActionListener actionListener;
+
+    public ProductAdapter(OnProductClickListener clickListener) {
+        this.clickListener = clickListener;
+    }
+
+    public ProductAdapter(OnProductActionListener actionListener) {
+        this.actionListener = actionListener;
     }
 
     public void setProducts(List<Product> products) {
@@ -48,7 +58,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     @Override
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         Product product = productList.get(position);
-        holder.bind(product, listener);
+        holder.bind(product, clickListener, actionListener);
     }
 
     @Override
@@ -75,7 +85,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             tvQuantity = itemView.findViewById(R.id.tvQuantity);
         }
 
-        public void bind(Product product, OnProductClickListener listener) {
+        public void bind(Product product, OnProductClickListener clickListener, OnProductActionListener actionListener) {
             if (product == null) return;
 
             tvProductName.setText(product.getName());
@@ -94,8 +104,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             tvQuantity.setText(product.getQuantity() + " left in stock");
 
             itemView.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onProductClick(product);
+                if (clickListener != null) {
+                    clickListener.onProductClick(product);
+                } else if (actionListener != null) {
+                    actionListener.onEditProduct(product);
                 }
             });
         }

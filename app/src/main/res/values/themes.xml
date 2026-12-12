@@ -13,6 +13,7 @@
 
         <!-- Status bar and background. -->
         <item name="android:statusBarColor">@color/background_cream</item>
+        <item name="android:navigationBarColor">@color/background_cream</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowBackground">@color/background_cream</item>
     </style>

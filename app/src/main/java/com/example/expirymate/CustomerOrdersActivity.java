@@ -5,13 +5,8 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -44,17 +39,7 @@ public class CustomerOrdersActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_customer_orders);
-
-        View root = findViewById(R.id.customerOrdersRoot);
-        if (root != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-                return insets;
-            });
-        }
 
         // Extract Intent extras
         if (getIntent() != null && getIntent().hasExtra(EXTRA_CUSTOMER_ID)) {
@@ -86,14 +71,27 @@ public class CustomerOrdersActivity extends AppCompatActivity {
     }
 
     private void loadCustomerOrders() {
-        progressBarOrders.setVisibility(View.VISIBLE);
+        progressBarOrders.setVisibility(View.GONE);
 
+        // 1. Instantly load local/mock orders so customer orders appear immediately without hanging
+        List<Order> mockOrders = FirestoreHelper.getInstance().getMockOrders();
+        List<Order> customerOrders = new ArrayList<>();
+        for (Order mOrder : mockOrders) {
+            if (mOrder != null && customerId.equals(mOrder.getCustomerId())) {
+                customerOrders.add(mOrder);
+            }
+        }
+
+        orderAdapter.setOrders(customerOrders);
+        updateEmptyState(customerOrders);
+
+        if (!FirestoreHelper.getInstance().isFirebaseAvailable()) {
+            return;
+        }
+
+        // 2. Attach Firestore orders listener in background for real-time order tracking updates
         orderListener = FirestoreHelper.getInstance().listenOrdersForCustomer(customerId, (value, error) -> {
-            progressBarOrders.setVisibility(View.GONE);
-
             List<Order> orders = new ArrayList<>();
-
-            // 1. Process Firestore remote orders if available
             if (value != null && !value.isEmpty()) {
                 for (DocumentSnapshot doc : value.getDocuments()) {
                     Order order = doc.toObject(Order.class);
@@ -103,58 +101,31 @@ public class CustomerOrdersActivity extends AppCompatActivity {
                 }
             }
 
-            // 2. Combine in-memory mock orders for offline/local testing
-            List<Order> mockOrders = FirestoreHelper.getInstance().getMockOrders();
-            for (Order mOrder : mockOrders) {
-                if (mOrder != null && customerId.equals(mOrder.getCustomerId())) {
-                    boolean exists = false;
-                    for (Order o : orders) {
-                        if (o.getId() != null && o.getId().equals(mOrder.getId())) {
-                            exists = true;
-                            break;
-                        }
+            for (Order mOrder : customerOrders) {
+                boolean exists = false;
+                for (Order o : orders) {
+                    if (o.getId() != null && o.getId().equals(mOrder.getId())) {
+                        exists = true;
+                        break;
                     }
-                    if (!exists) {
-                        orders.add(mOrder);
-                    }
+                }
+                if (!exists) {
+                    orders.add(mOrder);
                 }
             }
 
-            if (error != null && orders.isEmpty()) {
-                Toast.makeText(CustomerOrdersActivity.this, "Network notice: showing cached/local orders", Toast.LENGTH_SHORT).show();
-            }
-
-            // Update UI
             orderAdapter.setOrders(orders);
-
-            if (orders.isEmpty()) {
-                layoutEmptyOrders.setVisibility(View.VISIBLE);
-                rvOrders.setVisibility(View.GONE);
-            } else {
-                layoutEmptyOrders.setVisibility(View.GONE);
-                rvOrders.setVisibility(View.VISIBLE);
-            }
+            updateEmptyState(orders);
         });
+    }
 
-        // Fallback check if Firestore listener returns null (e.g., db is null in offline mock mode)
-        if (orderListener == null) {
-            progressBarOrders.setVisibility(View.GONE);
-            List<Order> mockOrders = FirestoreHelper.getInstance().getMockOrders();
-            List<Order> customerMockOrders = new ArrayList<>();
-            for (Order mOrder : mockOrders) {
-                if (mOrder != null && customerId.equals(mOrder.getCustomerId())) {
-                    customerMockOrders.add(mOrder);
-                }
-            }
-            orderAdapter.setOrders(customerMockOrders);
-
-            if (customerMockOrders.isEmpty()) {
-                layoutEmptyOrders.setVisibility(View.VISIBLE);
-                rvOrders.setVisibility(View.GONE);
-            } else {
-                layoutEmptyOrders.setVisibility(View.GONE);
-                rvOrders.setVisibility(View.VISIBLE);
-            }
+    private void updateEmptyState(List<Order> orders) {
+        if (orders == null || orders.isEmpty()) {
+            layoutEmptyOrders.setVisibility(View.VISIBLE);
+            rvOrders.setVisibility(View.GONE);
+        } else {
+            layoutEmptyOrders.setVisibility(View.GONE);
+            rvOrders.setVisibility(View.VISIBLE);
         }
     }
 

@@ -48,6 +48,10 @@ public class ShopkeeperDashboardActivity extends AppCompatActivity implements Pr
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_shopkeeper_dashboard);
 
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
+                getResources().getColor(R.color.background_cream, getTheme())
+        ));
+
         View root = findViewById(R.id.shopkeeperDashboardRoot);
         if (root != null) {
             ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
@@ -100,6 +104,15 @@ public class ShopkeeperDashboardActivity extends AppCompatActivity implements Pr
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
                 finish();
+            });
+        }
+
+        MaterialButton btnViewOrders = findViewById(R.id.btnViewOrders);
+        if (btnViewOrders != null) {
+            btnViewOrders.setOnClickListener(v -> {
+                Intent intent = new Intent(ShopkeeperDashboardActivity.this, ShopkeeperOrdersActivity.class);
+                intent.putExtra(ShopkeeperOrdersActivity.EXTRA_SHOPKEEPER_ID, shopkeeperId);
+                startActivity(intent);
             });
         }
 
